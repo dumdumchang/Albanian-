@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🇦🇱 Shqip — 阿尔巴尼亚文单字卡</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#E41E20;--red-dark:#B5181A;--red-light:#fcecea;
+  --black:#1a1a1a;--bg:#FDF9F9;--border:#F0D0D3;
+  --text:#1a1a1a;--muted:#8A5A5E;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+header{background:var(--black);padding:.75rem 1.25rem;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.35)}
+.header-top{display:flex;align-items:center;gap:.75rem;margin-bottom:.6rem}
+.flag{font-size:2rem;line-height:1}
+.header-title{color:#fff;font-size:.82rem;opacity:.85;line-height:1.4}
+.header-title strong{font-size:1rem;font-weight:700;display:block;opacity:1}
+.controls{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+.filter-label{font-size:10px;color:rgba(255,255,255,.55);font-weight:600;text-transform:uppercase;letter-spacing:.07em;align-self:center}
+.divider{width:1px;height:16px;background:rgba(255,255,255,.25);margin:0 .2rem;align-self:center}
+.btn{padding:4px 11px;border-radius:20px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);font-size:12px;cursor:pointer;color:rgba(255,255,255,.8);font-weight:500;transition:all .15s}
+.btn:hover{background:rgba(255,255,255,.2);color:#fff}
+.btn.active{background:#fff;color:var(--black);border-color:#fff;font-weight:700}
+.btn-a1.active{background:#EEEDFE;color:#3C3489;border-color:#EEEDFE}
+.btn-a2.active{background:#E1F5EE;color:#0F6E56;border-color:#E1F5EE}
+.btn-b1.active{background:#FAECE7;color:#993C1D;border-color:#FAECE7}
+.btn-noun.active{background:#fff;color:var(--black);border-color:#fff}
+.btn-verb.active{background:var(--red);color:#fff;border-color:var(--red)}
+.btn-adj.active{background:#F0A500;color:#fff;border-color:#F0A500}
+.btn-other.active{background:rgba(255,255,255,.85);color:#555;border-color:rgba(255,255,255,.85)}
+/* Albanian flag stripe - red with black double-headed eagle suggestion */
+.flag-stripe{height:4px;background:var(--red)}
+.mode-bar{display:flex;gap:.5rem;padding:.55rem 1.25rem;background:#fff;border-bottom:2px solid var(--red)}
+.mode-tab{padding:5px 16px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1.5px solid var(--border);background:#fff;color:var(--muted);transition:all .15s}
+.mode-tab.active{background:var(--red);color:#fff;border-color:var(--red)}
+.mode-tab:hover:not(.active){border-color:var(--red);color:var(--red-dark)}
+.stats-bar{display:flex;align-items:center;justify-content:space-between;padding:.4rem 1.25rem;background:var(--red-light);border-bottom:1px solid var(--border);font-size:11px;color:var(--muted)}
+.starred-toggle{cursor:pointer;font-size:11px;color:var(--muted);background:none;border:none;padding:0}
+.starred-toggle.on{color:#E6A800;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px;padding:.9rem 1.25rem}
+.card{background:#fff;border-radius:10px;border:1.5px solid var(--border);padding:.85rem .95rem;cursor:pointer;transition:transform .1s,box-shadow .1s;position:relative;user-select:none}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(228,30,32,.12)}
+.card.flipped .front{display:none}
+.card.flipped .back{display:block}
+.back{display:none}
+.card.starred-card{border-color:#E6A800;border-width:2px}
+.level-badge{position:absolute;top:7px;right:7px;font-size:9px;font-weight:700;padding:2px 6px;border-radius:10px}
+.badge-a1{background:#EEEDFE;color:#3C3489}
+.badge-a2{background:#E1F5EE;color:#0F6E56}
+.badge-b1{background:#FAECE7;color:#993C1D}
+.gender-badge{display:inline-block;font-size:9px;font-weight:700;padding:1px 5px;border-radius:6px;margin-left:3px;vertical-align:middle}
+.g-m{background:#E8F4F8;color:#1a5276}
+.g-f{background:var(--red-light);color:var(--red-dark)}
+.g-mf{background:#F0EEF9;color:#5B4A9B}
+.star-btn{position:absolute;top:7px;left:7px;font-size:14px;background:none;border:none;cursor:pointer;opacity:.2;transition:opacity .15s;line-height:1}
+.star-btn.on{opacity:1}
+.card:hover .star-btn{opacity:.5}
+.card:hover .star-btn.on{opacity:1}
+.card-emoji{font-size:1.8rem;line-height:1;margin-bottom:.3rem;display:block;text-align:center}
+.word-sq{font-size:1.05rem;font-weight:700;color:var(--red-dark);margin:.1rem 0;line-height:1.3;text-align:center}
+.word-type{font-size:10px;color:#bbb;margin-bottom:.45rem;text-align:center}
+.hint{font-size:9px;color:#ccc;text-align:center;margin-top:.35rem}
+.speak-btn{background:none;border:none;cursor:pointer;font-size:12px;opacity:.35;margin-left:3px;vertical-align:middle}
+.speak-btn:hover{opacity:1}
+.back .word-sq-sm{font-size:.85rem;color:#bbb;text-align:center;margin-bottom:.2rem}
+.back .word-zh{font-size:1.15rem;font-weight:700;color:var(--text);text-align:center;margin-bottom:.15rem}
+.back .word-en{font-size:.8rem;color:#999;text-align:center;font-style:italic}
+.back .cat-tag{font-size:9px;color:#ccc;text-align:center;margin-top:.4rem}
+.back .gender-display{text-align:center;margin:.25rem 0 .1rem;font-size:11px;color:var(--muted)}
+.type-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.dot-noun{background:#1a5276}.dot-verb{background:var(--red)}.dot-adj{background:#F0A500}.dot-other{background:#A0A0B0}
+.quiz-wrap{padding:1.25rem;max-width:560px;margin:0 auto}
+.quiz-card{background:#fff;border-radius:14px;border:1.5px solid var(--border);padding:2rem 1.5rem;text-align:center;margin-bottom:1rem;box-shadow:0 4px 16px rgba(228,30,32,.08)}
+.quiz-q-emoji{font-size:2.8rem;margin-bottom:.4rem}
+.quiz-q-sq{font-size:1.5rem;font-weight:700;color:var(--red-dark);margin-bottom:.15rem}
+.quiz-q-sub{font-size:.82rem;color:var(--muted);margin-bottom:1.5rem}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+.quiz-opt{padding:.65rem .8rem;border-radius:10px;border:1.5px solid var(--border);background:#fff;font-size:.88rem;cursor:pointer;transition:all .15s;text-align:left;color:var(--text)}
+.quiz-opt:hover{border-color:var(--red);background:var(--red-light)}
+.quiz-opt.correct{background:var(--red-light);border-color:var(--red);color:var(--red-dark);font-weight:600}
+.quiz-opt.wrong{background:#FAECE7;border-color:#993C1D;color:#993C1D}
+.quiz-opt.reveal{background:#f8f8f8;color:#ccc;border-color:#eee}
+.quiz-progress{display:flex;gap:4px;margin-bottom:.7rem;justify-content:center;flex-wrap:wrap}
+.prog-dot{width:9px;height:9px;border-radius:50%;background:var(--border)}
+.prog-dot.done-ok{background:var(--red)}.prog-dot.done-err{background:#555}.prog-dot.current{background:var(--black)}
+.quiz-score{font-size:.82rem;color:var(--muted);margin-bottom:.5rem;text-align:center}
+.quiz-next{width:100%;padding:.6rem;border-radius:10px;background:var(--red);color:#fff;border:none;font-size:.9rem;cursor:pointer;margin-top:.75rem;font-weight:600}
+.quiz-next:hover{background:var(--red-dark)}
+.quiz-finish{background:#fff;border-radius:14px;border:1.5px solid var(--border);padding:2rem;text-align:center}
+.quiz-finish h2{font-size:1.3rem;margin-bottom:.5rem;color:var(--black)}
+.quiz-finish p{color:var(--muted);font-size:.9rem;margin-bottom:1.25rem}
+.quiz-restart{padding:.55rem 1.5rem;border-radius:20px;background:var(--red);color:#fff;border:none;cursor:pointer;font-size:.88rem;font-weight:600;margin:.25rem}
+.quiz-restart:hover{background:var(--red-dark)}
+.list-wrap{padding:.75rem 1.25rem;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th{padding:.45rem .6rem;border-bottom:2px solid var(--red);text-align:left;color:var(--black);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+td{padding:.38rem .6rem;border-bottom:1px solid #f5eced;vertical-align:middle}
+tr:nth-child(even) td{background:#fdf9f9}
+.empty{text-align:center;padding:3rem;color:var(--muted);font-size:.9rem;grid-column:1/-1}
+@media(max-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));padding:.65rem;gap:7px}.quiz-opts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <span class="flag">🇦🇱</span>
+    <div class="header-title">
+      <strong>Shqip — 阿尔巴尼亚文单字卡</strong>
+      日常生活 · 旅游 · 点餐 · 购物 · 问路
+    </div>
+  </div>
+  <div class="controls">
+    <span class="filter-label">等级</span>
+    <div style="display:flex;gap:.3rem;flex-wrap:wrap">
+      <button class="btn btn-all active" data-group="level" data-val="all">全部</button>
+      <button class="btn btn-a1" data-group="level" data-val="A1">A1</button>
+      <button class="btn btn-a2" data-group="level" data-val="A2">A2</button>
+      <button class="btn btn-b1" data-group="level" data-val="B1">B1</button>
+    </div>
+    <div class="divider"></div>
+    <span class="filter-label">词性</span>
+    <div style="display:flex;gap:.3rem;flex-wrap:wrap">
+      <button class="btn btn-all active" data-group="type" data-val="all">全部</button>
+      <button class="btn btn-noun" data-group="type" data-val="noun">名词</button>
+      <button class="btn btn-verb" data-group="type" data-val="verb">动词</button>
+      <button class="btn btn-adj" data-group="type" data-val="adj">形容词</button>
+      <button class="btn btn-other" data-group="type" data-val="other">其他</button>
+    </div>
+  </div>
+</header>
+<div class="flag-stripe"></div>
+<div class="mode-bar">
+  <button class="mode-tab active" data-mode="flash">🃏 单字卡</button>
+  <button class="mode-tab" data-mode="quiz">✏️ 测验</button>
+  <button class="mode-tab" data-mode="list">📋 清单</button>
+</div>
+<div class="stats-bar">
+  <span id="stats-text">载入中…</span>
+  <button class="starred-toggle" id="starred-toggle">⭐ 只显示已标记</button>
+</div>
+<div id="main-area"></div>
+<script>
+const WORDS = [
+  {sq:"mirëdita",zh:"你好",en:"hello / good day",level:"A1",type:"other",cat:"问候与基本用语",emoji:"👋"},
+  {sq:"mirëmëngjes",zh:"早安",en:"good morning",level:"A1",type:"other",cat:"问候与基本用语",emoji:"🌅"},
+  {sq:"mirëmbrëma",zh:"晚安",en:"good evening",level:"A1",type:"other",cat:"问候与基本用语",emoji:"🌆"},
+  {sq:"natën e mirë",zh:"晚安（道別）",en:"good night",level:"A1",type:"other",cat:"问候与基本用语",emoji:"🌙"},
+  {sq:"ju lutem",zh:"請",en:"please",level:"A1",type:"other",cat:"问候与基本用语",emoji:"🙏"},
+  {sq:"faleminderit",zh:"謝謝",en:"thank you",level:"A1",type:"other",cat:"问候与基本用语",emoji:"😊"},
+  {sq:"s'ka gjë",zh:"不客氣",en:"you're welcome",level:"A1",type:"other",cat:"问候与基本用语",emoji:"🤝"},
+  {sq:"më falni",zh:"對不起／打擾一下",en:"excuse me",level:"A1",type:"other",cat:"问候与基本用语",emoji:"🙇"},
+  {sq:"më vjen keq",zh:"對不起",en:"I'm sorry",level:"A1",type:"other",cat:"问候与基本用语",emoji:"😔"},
+  {sq:"po",zh:"是",en:"yes",level:"A1",type:"other",cat:"问候与基本用语",emoji:"✅"},
+  {sq:"jo",zh:"不",en:"no",level:"A1",type:"other",cat:"问候与基本用语",emoji:"❌"},
+  {sq:"mirupafshim",zh:"再見",en:"goodbye",level:"A1",type:"other",cat:"问候与基本用语",emoji:"👋"},
+  {sq:"si jeni?",zh:"你好吗",en:"how are you?",level:"A1",type:"other",cat:"问候与基本用语",emoji:"😊"},
+  {sq:"mirë",zh:"好",en:"well / fine",level:"A1",type:"other",cat:"问候与基本用语",emoji:"👍"},
+  {sq:"nuk kuptoj",zh:"我不懂",en:"I don't understand",level:"A1",type:"other",cat:"问候与基本用语",emoji:"🤷"},
+  {sq:"nuk flas shqip",zh:"我不会说阿尔巴尼亚语",en:"I don't speak Albanian",level:"A1",type:"other",cat:"问候与基本用语",emoji:"🗣️"},
+  {sq:"flisni anglisht?",zh:"你会说英语吗",en:"do you speak English?",level:"A1",type:"other",cat:"问候与基本用语",emoji:"🇬🇧"},
+  {sq:"burrë",zh:"男人",en:"man",level:"A1",type:"noun",cat:"人物与家庭",gender:"m",emoji:"👨"},
+  {sq:"grua",zh:"女人",en:"woman",level:"A1",type:"noun",cat:"人物与家庭",gender:"f",emoji:"👩"},
+  {sq:"fëmijë",zh:"小孩",en:"child",level:"A1",type:"noun",cat:"人物与家庭",gender:"m",emoji:"🧒"},
+  {sq:"djalë",zh:"男孩",en:"boy",level:"A1",type:"noun",cat:"人物与家庭",gender:"m",emoji:"👦"},
+  {sq:"vajzë",zh:"女孩",en:"girl",level:"A1",type:"noun",cat:"人物与家庭",gender:"f",emoji:"👧"},
+  {sq:"mik",zh:"朋友(男)",en:"friend (m.)",level:"A1",type:"noun",cat:"人物与家庭",gender:"m",emoji:"🤝"},
+  {sq:"mike",zh:"朋友(女)",en:"friend (f.)",level:"A1",type:"noun",cat:"人物与家庭",gender:"f",emoji:"🤝"},
+  {sq:"familje",zh:"家庭",en:"family",level:"A1",type:"noun",cat:"人物与家庭",gender:"f",emoji:"👨‍👩‍👧"},
+  {sq:"baba",zh:"父亲",en:"father",level:"A1",type:"noun",cat:"人物与家庭",gender:"m",emoji:"👨"},
+  {sq:"nënë",zh:"母亲",en:"mother",level:"A1",type:"noun",cat:"人物与家庭",gender:"f",emoji:"👩"},
+  {sq:"bir",zh:"儿子",en:"son",level:"A1",type:"noun",cat:"人物与家庭",gender:"m",emoji:"👦"},
+  {sq:"bijë",zh:"女兒",en:"daughter",level:"A1",type:"noun",cat:"人物与家庭",gender:"f",emoji:"👧"},
+  {sq:"vëlla",zh:"兄弟",en:"brother",level:"A1",type:"noun",cat:"人物与家庭",gender:"m",emoji:"👬"},
+  {sq:"motër",zh:"姐妹",en:"sister",level:"A1",type:"noun",cat:"人物与家庭",gender:"f",emoji:"👭"},
+  {sq:"burrë / bashkëshort",zh:"丈夫",en:"husband",level:"A1",type:"noun",cat:"人物与家庭",gender:"m",emoji:"💍"},
+  {sq:"grua / bashkëshорte",zh:"妻子",en:"wife",level:"A1",type:"noun",cat:"人物与家庭",gender:"f",emoji:"💍"},
+  {sq:"gjysh",zh:"祖父",en:"grandfather",level:"A1",type:"noun",cat:"人物与家庭",gender:"m",emoji:"👴"},
+  {sq:"gjyshe",zh:"祖母",en:"grandmother",level:"A1",type:"noun",cat:"人物与家庭",gender:"f",emoji:"👵"},
+  {sq:"një",zh:"一",en:"one",level:"A1",type:"other",cat:"數字",emoji:"1️⃣"},
+  {sq:"dy",zh:"二",en:"two",level:"A1",type:"other",cat:"數字",emoji:"2️⃣"},
+  {sq:"tre",zh:"三",en:"three",level:"A1",type:"other",cat:"數字",emoji:"3️⃣"},
+  {sq:"katër",zh:"四",en:"four",level:"A1",type:"other",cat:"數字",emoji:"4️⃣"},
+  {sq:"pesë",zh:"五",en:"five",level:"A1",type:"other",cat:"數字",emoji:"5️⃣"},
+  {sq:"gjashtë",zh:"六",en:"six",level:"A1",type:"other",cat:"數字",emoji:"6️⃣"},
+  {sq:"shtatë",zh:"七",en:"seven",level:"A1",type:"other",cat:"數字",emoji:"7️⃣"},
+  {sq:"tetë",zh:"八",en:"eight",level:"A1",type:"other",cat:"數字",emoji:"8️⃣"},
+  {sq:"nëntë",zh:"九",en:"nine",level:"A1",type:"other",cat:"數字",emoji:"9️⃣"},
+  {sq:"dhjetë",zh:"十",en:"ten",level:"A1",type:"other",cat:"數字",emoji:"🔟"},
+  {sq:"njëzet",zh:"二十",en:"twenty",level:"A1",type:"other",cat:"數字"},
+  {sq:"tridhjetë",zh:"三十",en:"thirty",level:"A1",type:"other",cat:"數字"},
+  {sq:"njëqind",zh:"一百",en:"one hundred",level:"A1",type:"other",cat:"數字",emoji:"💯"},
+  {sq:"njëmijë",zh:"一千",en:"one thousand",level:"A1",type:"other",cat:"數字"},
+  {sq:"ditë",zh:"天",en:"day",level:"A1",type:"noun",cat:"时间与日期",gender:"f",emoji:"📅"},
+  {sq:"mëngjes",zh:"早上",en:"morning",level:"A1",type:"noun",cat:"时间与日期",gender:"m",emoji:"🌅"},
+  {sq:"pasdite",zh:"下午",en:"afternoon",level:"A1",type:"noun",cat:"时间与日期",gender:"f",emoji:"☀️"},
+  {sq:"mbrëmje",zh:"晚上",en:"evening",level:"A1",type:"noun",cat:"时间与日期",gender:"f",emoji:"🌆"},
+  {sq:"natë",zh:"夜晚",en:"night",level:"A1",type:"noun",cat:"时间与日期",gender:"f",emoji:"🌙"},
+  {sq:"javë",zh:"星期",en:"week",level:"A1",type:"noun",cat:"时间与日期",gender:"f",emoji:"📆"},
+  {sq:"muaj",zh:"月",en:"month",level:"A1",type:"noun",cat:"时间与日期",gender:"m",emoji:"📅"},
+  {sq:"vit",zh:"年",en:"year",level:"A1",type:"noun",cat:"时间与日期",gender:"m",emoji:"🗓️"},
+  {sq:"orë",zh:"小時",en:"hour",level:"A1",type:"noun",cat:"时间与日期",gender:"f",emoji:"🕐"},
+  {sq:"minutë",zh:"分鐘",en:"minute",level:"A1",type:"noun",cat:"时间与日期",gender:"f",emoji:"⏱️"},
+  {sq:"sot",zh:"今天",en:"today",level:"A1",type:"other",cat:"时间与日期",emoji:"📅"},
+  {sq:"nesër",zh:"明天",en:"tomorrow",level:"A1",type:"other",cat:"时间与日期",emoji:"➡️"},
+  {sq:"dje",zh:"昨天",en:"yesterday",level:"A1",type:"other",cat:"时间与日期",emoji:"⬅️"},
+  {sq:"tani",zh:"現在",en:"now",level:"A1",type:"other",cat:"时间与日期",emoji:"⏰"},
+  {sq:"e hënë",zh:"星期一",en:"Monday",level:"A1",type:"noun",cat:"时间与日期",gender:"f",emoji:"1️⃣"},
+  {sq:"e martë",zh:"星期二",en:"Tuesday",level:"A1",type:"noun",cat:"时间与日期",gender:"f",emoji:"2️⃣"},
+  {sq:"e mërkurë",zh:"星期三",en:"Wednesday",level:"A1",type:"noun",cat:"时间与日期",gender:"f",emoji:"3️⃣"},
+  {sq:"e enjte",zh:"星期四",en:"Thursday",level:"A1",type:"noun",cat:"时间与日期",gender:"f",emoji:"4️⃣"},
+  {sq:"e premte",zh:"星期五",en:"Friday",level:"A1",type:"noun",cat:"时间与日期",gender:"f",emoji:"5️⃣"},
+  {sq:"e shtunë",zh:"星期六",en:"Saturday",level:"A1",type:"noun",cat:"时间与日期",gender:"f",emoji:"6️⃣"},
+  {sq:"e diel",zh:"星期日",en:"Sunday",level:"A1",type:"noun",cat:"时间与日期",gender:"f",emoji:"7️⃣"},
+  {sq:"qytet",zh:"城市",en:"city",level:"A1",type:"noun",cat:"地点与交通",gender:"m",emoji:"🏙️"},
+  {sq:"vend",zh:"国家/村庄",en:"country / village",level:"A1",type:"noun",cat:"地点与交通",gender:"m",emoji:"🌍"},
+  {sq:"rrugë",zh:"街道",en:"street",level:"A1",type:"noun",cat:"地点与交通",gender:"f",emoji:"🛣️"},
+  {sq:"shesh",zh:"广场",en:"square",level:"A1",type:"noun",cat:"地点与交通",gender:"m",emoji:"⛲"},
+  {sq:"stacion",zh:"車站",en:"station",level:"A1",type:"noun",cat:"地点与交通",gender:"m",emoji:"🚉"},
+  {sq:"aeroport",zh:"机场",en:"airport",level:"A1",type:"noun",cat:"地点与交通",gender:"m",emoji:"✈️"},
+  {sq:"hotel",zh:"旅馆",en:"hotel",level:"A1",type:"noun",cat:"地点与交通",gender:"m",emoji:"🏨"},
+  {sq:"spital",zh:"医院",en:"hospital",level:"A1",type:"noun",cat:"地点与交通",gender:"m",emoji:"🏥"},
+  {sq:"farmaci",zh:"药局",en:"pharmacy",level:"A1",type:"noun",cat:"地点与交通",gender:"f",emoji:"💊"},
+  {sq:"bankë",zh:"银行",en:"bank",level:"A1",type:"noun",cat:"地点与交通",gender:"f",emoji:"🏦"},
+  {sq:"supermarket",zh:"超市",en:"supermarket",level:"A1",type:"noun",cat:"地点与交通",gender:"m",emoji:"🛒"},
+  {sq:"dyqan",zh:"商店",en:"shop",level:"A1",type:"noun",cat:"地点与交通",gender:"m",emoji:"🏪"},
+  {sq:"muze",zh:"博物馆",en:"museum",level:"A1",type:"noun",cat:"地点与交通",gender:"m",emoji:"🖼️"},
+  {sq:"kishë",zh:"教堂",en:"church",level:"A1",type:"noun",cat:"地点与交通",gender:"f",emoji:"⛪"},
+  {sq:"plazh",zh:"海滩",en:"beach",level:"A1",type:"noun",cat:"地点与交通",gender:"m",emoji:"🏖️"},
+  {sq:"mal",zh:"山",en:"mountain",level:"A1",type:"noun",cat:"地点与交通",gender:"m",emoji:"⛰️"},
+  {sq:"det",zh:"海",en:"sea",level:"A1",type:"noun",cat:"地点与交通",gender:"m",emoji:"🌊"},
+  {sq:"park",zh:"公园",en:"park",level:"A1",type:"noun",cat:"地点与交通",gender:"m",emoji:"🌳"},
+  {sq:"makinë",zh:"汽车",en:"car",level:"A1",type:"noun",cat:"地点与交通",gender:"f",emoji:"🚗"},
+  {sq:"autobus",zh:"公车",en:"bus",level:"A1",type:"noun",cat:"地点与交通",gender:"m",emoji:"🚌"},
+  {sq:"tren",zh:"火车",en:"train",level:"A1",type:"noun",cat:"地点与交通",gender:"m",emoji:"🚆"},
+  {sq:"metro",zh:"地铁",en:"metro",level:"A1",type:"noun",cat:"地点与交通",gender:"m",emoji:"🚇"},
+  {sq:"aeroplan",zh:"飞机",en:"aeroplane",level:"A1",type:"noun",cat:"地点与交通",gender:"m",emoji:"✈️"},
+  {sq:"biçikletë",zh:"自行车",en:"bicycle",level:"A1",type:"noun",cat:"地点与交通",gender:"f",emoji:"🚲"},
+  {sq:"taksi",zh:"计程车",en:"taxi",level:"A1",type:"noun",cat:"地点与交通",gender:"m",emoji:"🚕"},
+  {sq:"anije",zh:"船",en:"ship",level:"A1",type:"noun",cat:"地点与交通",gender:"f",emoji:"🚢"},
+  {sq:"biletë",zh:"票",en:"ticket",level:"A1",type:"noun",cat:"地点与交通",gender:"f",emoji:"🎫"},
+  {sq:"djathtas",zh:"右边",en:"right",level:"A1",type:"noun",cat:"問路",emoji:"➡️"},
+  {sq:"majtas",zh:"左边",en:"left",level:"A1",type:"noun",cat:"問路",emoji:"⬅️"},
+  {sq:"drejt",zh:"直走",en:"straight ahead",level:"A1",type:"other",cat:"問路",emoji:"⬆️"},
+  {sq:"afër",zh:"附近",en:"near",level:"A1",type:"adj",cat:"問路",emoji:"📍"},
+  {sq:"larg",zh:"遠",en:"far",level:"A1",type:"adj",cat:"問路",emoji:"🗺️"},
+  {sq:"ku është?",zh:"在哪里",en:"where is it?",level:"A1",type:"other",cat:"問路",emoji:"❓"},
+  {sq:"sa larg është?",zh:"有多远",en:"how far is it?",level:"A1",type:"other",cat:"問路",emoji:"📏"},
+  {sq:"semafor",zh:"红绿灯",en:"traffic light",level:"A1",type:"noun",cat:"問路",gender:"m",emoji:"🚦"},
+  {sq:"kryqëzim",zh:"十字路口",en:"crossroads",level:"A1",type:"noun",cat:"問路",gender:"m",emoji:"✖️"},
+  {sq:"urë",zh:"橋",en:"bridge",level:"A1",type:"noun",cat:"問路",gender:"f",emoji:"🌉"},
+  {sq:"restorant",zh:"餐厅",en:"restaurant",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"m",emoji:"🍽️"},
+  {sq:"bar / kafe",zh:"咖啡馆",en:"café / bar",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"m",emoji:"☕"},
+  {sq:"kafe",zh:"咖啡",en:"coffee",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"f",emoji:"☕"},
+  {sq:"ujë",zh:"水",en:"water",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"m",emoji:"💧"},
+  {sq:"verë",zh:"葡萄酒",en:"wine",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"f",emoji:"🍷"},
+  {sq:"birrë",zh:"啤酒",en:"beer",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"f",emoji:"🍺"},
+  {sq:"lëng frutash",zh:"果汁",en:"juice",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"m",emoji:"🥤"},
+  {sq:"çaj",zh:"茶",en:"tea",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"m",emoji:"🍵"},
+  {sq:"qumësht",zh:"牛奶",en:"milk",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"m",emoji:"🥛"},
+  {sq:"bukë",zh:"面包",en:"bread",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"f",emoji:"🍞"},
+  {sq:"makarona",zh:"意大利面",en:"pasta",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"f",emoji:"🍝"},
+  {sq:"pica",zh:"披萨",en:"pizza",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"f",emoji:"🍕"},
+  {sq:"mish",zh:"肉",en:"meat",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"m",emoji:"🥩"},
+  {sq:"peshk",zh:"魚",en:"fish",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"m",emoji:"🐟"},
+  {sq:"perime",zh:"蔬菜",en:"vegetables",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"f",emoji:"🥦"},
+  {sq:"fruta",zh:"水果",en:"fruit",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"f",emoji:"🍎"},
+  {sq:"sallatë",zh:"沙拉",en:"salad",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"f",emoji:"🥗"},
+  {sq:"akullore",zh:"冰淇淋",en:"ice cream",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"f",emoji:"🍦"},
+  {sq:"ëmbëlsirë",zh:"甜点",en:"dessert",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"f",emoji:"🍰"},
+  {sq:"menu",zh:"菜单",en:"menu",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"f",emoji:"📋"},
+  {sq:"faturë",zh:"账单",en:"bill",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"f",emoji:"🧾"},
+  {sq:"kamerier",zh:"服务生(男)",en:"waiter",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"m",emoji:"🤵"},
+  {sq:"kameriere",zh:"服务生(女)",en:"waitress",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"f",emoji:"👩‍🍳"},
+  {sq:"tryezë",zh:"桌子",en:"table",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"f",emoji:"🪑"},
+  {sq:"rezervim",zh:"预订",en:"reservation",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"m",emoji:"📞"},
+  {sq:"mëngjes",zh:"早餐",en:"breakfast",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"m",emoji:"🥐"},
+  {sq:"drekë",zh:"午餐",en:"lunch",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"f",emoji:"🍽️"},
+  {sq:"darkë",zh:"晚餐",en:"dinner",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"f",emoji:"🌙"},
+  {sq:"antipastë",zh:"前菜",en:"starter",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"f",emoji:"🥗"},
+  {sq:"kripë",zh:"鹽",en:"salt",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"f",emoji:"🧂"},
+  {sq:"sheqer",zh:"糖",en:"sugar",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"m",emoji:"🍬"},
+  {sq:"vaj",zh:"油",en:"oil",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"m",emoji:"🫙"},
+  {sq:"djathë",zh:"起司",en:"cheese",level:"A1",type:"noun",cat:"餐厅与点餐",gender:"m",emoji:"🧀"},
+  {sq:"do të doja",zh:"我想要",en:"I would like",level:"A1",type:"other",cat:"点餐用语",emoji:"🙋"},
+  {sq:"një tryezë për dy",zh:"两人桌",en:"a table for two",level:"A1",type:"other",cat:"点餐用语",emoji:"🪑"},
+  {sq:"çfarë rekomandoni?",zh:"你推荐什么",en:"what do you recommend?",level:"A1",type:"other",cat:"点餐用语",emoji:"🤔"},
+  {sq:"jam alergjik ndaj",zh:"我对…过敏",en:"I'm allergic to",level:"A1",type:"other",cat:"点餐用语",emoji:"⚠️"},
+  {sq:"pa gluten",zh:"无麸质",en:"gluten-free",level:"A1",type:"other",cat:"点餐用语",emoji:"🌾"},
+  {sq:"vegjetarian",zh:"素食的",en:"vegetarian",level:"A1",type:"adj",cat:"点餐用语",emoji:"🥗"},
+  {sq:"llogarinë ju lutem",zh:"请结账",en:"the bill please",level:"A1",type:"other",cat:"点餐用语",emoji:"🧾"},
+  {sq:"është shërbimi i përfshirë?",zh:"服务费包含吗",en:"is service included?",level:"A1",type:"other",cat:"点餐用语",emoji:"💳"},
+  {sq:"ju bëftë mirë",zh:"慢慢吃",en:"enjoy your meal",level:"A1",type:"other",cat:"点餐用语",emoji:"😋"},
+  {sq:"sa kushton?",zh:"多少钱",en:"how much does it cost?",level:"A1",type:"other",cat:"購物",emoji:"💰"},
+  {sq:"çmim",zh:"价格",en:"price",level:"A1",type:"noun",cat:"購物",gender:"m",emoji:"💲"},
+  {sq:"para",zh:"錢",en:"money",level:"A1",type:"noun",cat:"購物",gender:"f",emoji:"💰"},
+  {sq:"euro",zh:"欧元",en:"euro",level:"A1",type:"noun",cat:"購物",gender:"m",emoji:"💶"},
+  {sq:"i shtrenjtë",zh:"贵的",en:"expensive",level:"A1",type:"adj",cat:"購物",emoji:"💎"},
+  {sq:"i lirë",zh:"便宜的",en:"cheap",level:"A1",type:"adj",cat:"購物",emoji:"💰"},
+  {sq:"shitje",zh:"打折",en:"sale",level:"A1",type:"noun",cat:"購物",gender:"f",emoji:"🏷️"},
+  {sq:"zbritje",zh:"折扣",en:"discount",level:"A1",type:"noun",cat:"購物",gender:"f",emoji:"🏷️"},
+  {sq:"madhësi",zh:"尺寸",en:"size",level:"A1",type:"noun",cat:"購物",gender:"f",emoji:"📏"},
+  {sq:"kartë krediti",zh:"信用卡",en:"credit card",level:"A1",type:"noun",cat:"購物",gender:"f",emoji:"💳"},
+  {sq:"para cash",zh:"现金",en:"cash",level:"A1",type:"noun",cat:"購物",gender:"f",emoji:"💵"},
+  {sq:"faturë",zh:"收据",en:"receipt",level:"A1",type:"noun",cat:"購物",gender:"f",emoji:"🧾"},
+  {sq:"çantë",zh:"包",en:"bag",level:"A1",type:"noun",cat:"購物",gender:"f",emoji:"👜"},
+  {sq:"rroba",zh:"衣服",en:"clothes",level:"A1",type:"noun",cat:"購物",gender:"f",emoji:"👗"},
+  {sq:"këpucë",zh:"鞋子",en:"shoes",level:"A1",type:"noun",cat:"購物",gender:"f",emoji:"👟"},
+  {sq:"këmishë",zh:"衬衫",en:"shirt",level:"A1",type:"noun",cat:"購物",gender:"f",emoji:"👔"},
+  {sq:"pantallona",zh:"裤子",en:"trousers",level:"A1",type:"noun",cat:"購物",gender:"f",emoji:"👖"},
+  {sq:"treg",zh:"市场",en:"market",level:"A1",type:"noun",cat:"購物",gender:"m",emoji:"🏪"},
+  {sq:"jam",zh:"是",en:"to be",level:"A1",type:"verb",cat:"核心动词",emoji:"✅"},
+  {sq:"kam",zh:"有",en:"to have",level:"A1",type:"verb",cat:"核心动词",emoji:"🤲"},
+  {sq:"shkoj",zh:"去",en:"to go",level:"A1",type:"verb",cat:"核心动词",emoji:"🚶"},
+  {sq:"vij",zh:"來",en:"to come",level:"A1",type:"verb",cat:"核心动词",emoji:"👋"},
+  {sq:"bëj",zh:"做",en:"to do / make",level:"A1",type:"verb",cat:"核心动词",emoji:"🔨"},
+  {sq:"flas",zh:"說話",en:"to speak",level:"A1",type:"verb",cat:"核心动词",emoji:"🗣️"},
+  {sq:"kuptoj",zh:"理解",en:"to understand",level:"A1",type:"verb",cat:"核心动词",emoji:"💡"},
+  {sq:"ha",zh:"吃",en:"to eat",level:"A1",type:"verb",cat:"核心动词",emoji:"🍴"},
+  {sq:"pi",zh:"喝",en:"to drink",level:"A1",type:"verb",cat:"核心动词",emoji:"🥤"},
+  {sq:"fle",zh:"睡覺",en:"to sleep",level:"A1",type:"verb",cat:"核心动词",emoji:"😴"},
+  {sq:"blej",zh:"買",en:"to buy",level:"A1",type:"verb",cat:"核心动词",emoji:"🛍️"},
+  {sq:"paguaj",zh:"付款",en:"to pay",level:"A1",type:"verb",cat:"核心动词",emoji:"💳"},
+  {sq:"kërkoj",zh:"尋找",en:"to look for",level:"A1",type:"verb",cat:"核心动词",emoji:"🔍"},
+  {sq:"gjej",zh:"找到",en:"to find",level:"A1",type:"verb",cat:"核心动词",emoji:"✅"},
+  {sq:"marr",zh:"拿／乘坐",en:"to take",level:"A1",type:"verb",cat:"核心动词",emoji:"🤲"},
+  {sq:"dua",zh:"想要",en:"to want",level:"A1",type:"verb",cat:"核心动词",emoji:"💭"},
+  {sq:"mund",zh:"能够",en:"to be able to",level:"A1",type:"verb",cat:"核心动词",emoji:"💪"},
+  {sq:"di",zh:"知道",en:"to know",level:"A1",type:"verb",cat:"核心动词",emoji:"🧠"},
+  {sq:"jetoj",zh:"居住",en:"to live",level:"A1",type:"verb",cat:"核心动词",emoji:"🏠"},
+  {sq:"punoj",zh:"工作",en:"to work",level:"A1",type:"verb",cat:"核心动词",emoji:"💼"},
+  {sq:"studioj",zh:"学习",en:"to study",level:"A1",type:"verb",cat:"核心动词",emoji:"📚"},
+  {sq:"rezervoj",zh:"预订",en:"to book",level:"A1",type:"verb",cat:"核心动词",emoji:"📞"},
+  {sq:"mbërrij",zh:"到达",en:"to arrive",level:"A1",type:"verb",cat:"核心动词",emoji:"🎯"},
+  {sq:"nisem",zh:"出发",en:"to leave / depart",level:"A1",type:"verb",cat:"核心动词",emoji:"👋"},
+  {sq:"pres",zh:"等待",en:"to wait",level:"A1",type:"verb",cat:"核心动词",emoji:"⏳"},
+  {sq:"ndihmoj",zh:"帮助",en:"to help",level:"A1",type:"verb",cat:"核心动词",emoji:"🤝"},
+  {sq:"telefonoj",zh:"打电话",en:"to call",level:"A1",type:"verb",cat:"核心动词",emoji:"📱"},
+  {sq:"i madh / e madhe",zh:"大的",en:"big",level:"A1",type:"adj",cat:"形容词",emoji:"⬆️"},
+  {sq:"i vogël / e vogël",zh:"小的",en:"small",level:"A1",type:"adj",cat:"形容词",emoji:"⬇️"},
+  {sq:"i mirë / e mirë",zh:"好的",en:"good",level:"A1",type:"adj",cat:"形容词",emoji:"👍"},
+  {sq:"i keq / e keqe",zh:"壞的",en:"bad",level:"A1",type:"adj",cat:"形容词",emoji:"👎"},
+  {sq:"i bukur / e bukur",zh:"美丽的",en:"beautiful",level:"A1",type:"adj",cat:"形容词",emoji:"✨"},
+  {sq:"i ri / e re",zh:"新的",en:"new",level:"A1",type:"adj",cat:"形容词",emoji:"🆕"},
+  {sq:"i vjetër / e vjetër",zh:"老的/旧的",en:"old",level:"A1",type:"adj",cat:"形容词",emoji:"📜"},
+  {sq:"i nxehtë / e nxehtë",zh:"熱的",en:"hot",level:"A1",type:"adj",cat:"形容词",emoji:"🌡️"},
+  {sq:"i ftohtë / e ftohtë",zh:"冷的",en:"cold",level:"A1",type:"adj",cat:"形容词",emoji:"❄️"},
+  {sq:"i hapur / e hapur",zh:"开着的",en:"open",level:"A1",type:"adj",cat:"形容词",emoji:"🔓"},
+  {sq:"i mbyllur / e mbyllur",zh:"关着的",en:"closed",level:"A1",type:"adj",cat:"形容词",emoji:"🔒"},
+  {sq:"i lirë / e lirë",zh:"空闲的",en:"free / available",level:"A1",type:"adj",cat:"形容词",emoji:"🕊️"},
+  {sq:"i zënë / e zënë",zh:"忙碌的",en:"busy",level:"A1",type:"adj",cat:"形容词",emoji:"😤"},
+  {sq:"i kuq / e kuqe",zh:"红色的",en:"red",level:"A1",type:"adj",cat:"形容词",emoji:"🔴"},
+  {sq:"blu",zh:"蓝色的",en:"blue",level:"A1",type:"adj",cat:"形容词",emoji:"🔵"},
+  {sq:"i gjelbër / e gjelbër",zh:"绿色的",en:"green",level:"A1",type:"adj",cat:"形容词",emoji:"🟢"},
+  {sq:"i bardhë / e bardhë",zh:"白色的",en:"white",level:"A1",type:"adj",cat:"形容词",emoji:"⬜"},
+  {sq:"i zi / e zezë",zh:"黑色的",en:"black",level:"A1",type:"adj",cat:"形容词",emoji:"⬛"},
+  {sq:"i verdhë / e verdhë",zh:"黄色的",en:"yellow",level:"A1",type:"adj",cat:"形容词",emoji:"🟡"},
+  {sq:"dhomë",zh:"房间",en:"room",level:"A2",type:"noun",cat:"旅游与住宿",gender:"f",emoji:"🛏️"},
+  {sq:"dhomë njëvendëshe",zh:"单人房",en:"single room",level:"A2",type:"noun",cat:"旅游与住宿",gender:"f",emoji:"🛏️"},
+  {sq:"dhomë dyvëndëshe",zh:"双人房",en:"double room",level:"A2",type:"noun",cat:"旅游与住宿",gender:"f",emoji:"🛏️"},
+  {sq:"çelës",zh:"钥匙",en:"key",level:"A2",type:"noun",cat:"旅游与住宿",gender:"m",emoji:"🔑"},
+  {sq:"pasaportë",zh:"护照",en:"passport",level:"A2",type:"noun",cat:"旅游与住宿",gender:"f",emoji:"🛂"},
+  {sq:"valixhe",zh:"行李箱",en:"suitcase",level:"A2",type:"noun",cat:"旅游与住宿",gender:"f",emoji:"🧳"},
+  {sq:"bagazh",zh:"行李",en:"luggage",level:"A2",type:"noun",cat:"旅游与住宿",gender:"m",emoji:"🧳"},
+  {sq:"check-in",zh:"入住",en:"check-in",level:"A2",type:"noun",cat:"旅游与住宿",gender:"m",emoji:"🏨"},
+  {sq:"check-out",zh:"退房",en:"check-out",level:"A2",type:"noun",cat:"旅游与住宿",gender:"m",emoji:"🏨"},
+  {sq:"mëngjes i përfshirë",zh:"含早餐",en:"breakfast included",level:"A2",type:"other",cat:"旅游与住宿",emoji:"🥐"},
+  {sq:"kondicioner",zh:"冷气",en:"air conditioning",level:"A2",type:"noun",cat:"旅游与住宿",gender:"m",emoji:"❄️"},
+  {sq:"wifi",zh:"无线网络",en:"wifi",level:"A2",type:"noun",cat:"旅游与住宿",gender:"m",emoji:"📶"},
+  {sq:"pishinë",zh:"游泳池",en:"swimming pool",level:"A2",type:"noun",cat:"旅游与住宿",gender:"f",emoji:"🏊"},
+  {sq:"ashensor",zh:"电梯",en:"lift / elevator",level:"A2",type:"noun",cat:"旅游与住宿",gender:"m",emoji:"🛗"},
+  {sq:"recepsion",zh:"前台",en:"reception",level:"A2",type:"noun",cat:"旅游与住宿",gender:"m",emoji:"🏨"},
+  {sq:"turist",zh:"游客",en:"tourist",level:"A2",type:"noun",cat:"旅游与住宿",gender:"m",emoji:"🧳"},
+  {sq:"ekskursion",zh:"一日游",en:"day trip",level:"A2",type:"noun",cat:"旅游与住宿",gender:"m",emoji:"🗺️"},
+  {sq:"udhëtim",zh:"旅行",en:"trip / travel",level:"A2",type:"noun",cat:"旅游与住宿",gender:"m",emoji:"✈️"},
+  {sq:"pushime",zh:"假期",en:"holiday",level:"A2",type:"noun",cat:"旅游与住宿",gender:"f",emoji:"🌴"},
+  {sq:"guidë",zh:"导游/指南",en:"guide",level:"A2",type:"noun",cat:"旅游与住宿",gender:"f",emoji:"🗺️"},
+  {sq:"hartë",zh:"地图",en:"map",level:"A2",type:"noun",cat:"旅游与住宿",gender:"f",emoji:"🗺️"},
+  {sq:"stacion autobusi",zh:"站",en:"bus stop",level:"A2",type:"noun",cat:"旅游与住宿",gender:"m",emoji:"🚏"},
+  {sq:"orar",zh:"时刻表",en:"timetable",level:"A2",type:"noun",cat:"旅游与住宿",gender:"m",emoji:"🕐"},
+  {sq:"vonesë",zh:"误点",en:"delay",level:"A2",type:"noun",cat:"旅游与住宿",gender:"f",emoji:"⏰"},
+  {sq:"biletë vajtje-ardhje",zh:"来回票",en:"return ticket",level:"A2",type:"noun",cat:"旅游与住宿",gender:"f",emoji:"🎫"},
+  {sq:"biletë vajtje",zh:"单程票",en:"one-way ticket",level:"A2",type:"noun",cat:"旅游与住宿",gender:"f",emoji:"🎫"},
+  {sq:"binarë",zh:"月台",en:"platform",level:"A2",type:"noun",cat:"旅游与住宿",gender:"m",emoji:"🚉"},
+  {sq:"mund të provoj?",zh:"我可以试穿吗",en:"can I try it on?",level:"A2",type:"other",cat:"购物进阶",emoji:"👗"},
+  {sq:"e marr",zh:"我買了",en:"I'll take it",level:"A2",type:"other",cat:"购物进阶",emoji:"🛍️"},
+  {sq:"keni diçka më të lirë?",zh:"有更便宜的吗",en:"do you have something cheaper?",level:"A2",type:"other",cat:"购物进阶",emoji:"💰"},
+  {sq:"e keni në ngjyrë tjetër?",zh:"有其他颜色吗",en:"do you have it in another colour?",level:"A2",type:"other",cat:"购物进阶",emoji:"🎨"},
+  {sq:"mund ta ndërroj?",zh:"我可以换吗",en:"can I exchange it?",level:"A2",type:"other",cat:"购物进阶",emoji:"🔄"},
+  {sq:"rimbursim",zh:"退款",en:"refund",level:"A2",type:"noun",cat:"购物进阶",gender:"m",emoji:"💰"},
+  {sq:"garanci",zh:"保固",en:"warranty",level:"A2",type:"noun",cat:"购物进阶",gender:"f",emoji:"📜"},
+  {sq:"faturë / dëftesë",zh:"收据",en:"receipt",level:"A2",type:"noun",cat:"购物进阶",gender:"f",emoji:"🧾"},
+  {sq:"ilaç",zh:"藥",en:"medicine",level:"A2",type:"noun",cat:"购物进阶",gender:"m",emoji:"💊"},
+  {sq:"produkt",zh:"產品",en:"product",level:"A2",type:"noun",cat:"购物进阶",gender:"m",emoji:"📦"},
+  {sq:"ushqime",zh:"食品杂货",en:"groceries",level:"A2",type:"noun",cat:"购物进阶",gender:"f",emoji:"🛒"},
+  {sq:"furrë buke",zh:"面包店",en:"bakery",level:"A2",type:"noun",cat:"购物进阶",gender:"f",emoji:"🥖"},
+  {sq:"kasap",zh:"肉店",en:"butcher's",level:"A2",type:"noun",cat:"购物进阶",gender:"m",emoji:"🥩"},
+  {sq:"dyqan peshku",zh:"魚店",en:"fishmonger's",level:"A2",type:"noun",cat:"购物进阶",gender:"m",emoji:"🐟"},
+  {sq:"pastiçeri",zh:"糕点店",en:"pastry shop",level:"A2",type:"noun",cat:"购物进阶",gender:"f",emoji:"🍰"},
+  {sq:"mjek",zh:"醫生",en:"doctor",level:"A2",type:"noun",cat:"健康与紧急",gender:"m",emoji:"🩺"},
+  {sq:"urgjencë",zh:"急诊",en:"emergency room",level:"A2",type:"noun",cat:"健康与紧急",gender:"f",emoji:"🚨"},
+  {sq:"ambulancë",zh:"救护车",en:"ambulance",level:"A2",type:"noun",cat:"健康与紧急",gender:"f",emoji:"🚑"},
+  {sq:"polici",zh:"警察",en:"police",level:"A2",type:"noun",cat:"健康与紧急",gender:"f",emoji:"👮"},
+  {sq:"zjarrfikës",zh:"消防员",en:"fire brigade",level:"A2",type:"noun",cat:"健康与紧急",gender:"m",emoji:"🚒"},
+  {sq:"kam nevojë për ndihmë",zh:"我需要帮助",en:"I need help",level:"A2",type:"other",cat:"健康与紧急",emoji:"🆘"},
+  {sq:"më dhemb këtu",zh:"我这里痛",en:"it hurts here",level:"A2",type:"other",cat:"健康与紧急",emoji:"🤕"},
+  {sq:"kam temperaturë",zh:"我发烧了",en:"I have a fever",level:"A2",type:"other",cat:"健康与紧急",emoji:"🤒"},
+  {sq:"jam sëmurë",zh:"我生病了",en:"I'm sick",level:"A2",type:"other",cat:"健康与紧急",emoji:"🤒"},
+  {sq:"alergjik",zh:"过敏",en:"allergy",level:"A2",type:"noun",cat:"健康与紧急",gender:"f",emoji:"⚠️"},
+  {sq:"recetë",zh:"处方",en:"prescription",level:"A2",type:"noun",cat:"健康与紧急",gender:"f",emoji:"📋"},
+  {sq:"pilulë",zh:"药片",en:"pill",level:"A2",type:"noun",cat:"健康与紧急",gender:"f",emoji:"💊"},
+  {sq:"dhimbje koke",zh:"头痛",en:"headache",level:"A2",type:"noun",cat:"健康与紧急",gender:"f",emoji:"🤕"},
+  {sq:"dhimbje stomaku",zh:"胃痛",en:"stomachache",level:"A2",type:"noun",cat:"健康与紧急",gender:"f",emoji:"🤕"},
+  {sq:"ftohje",zh:"感冒",en:"cold",level:"A2",type:"noun",cat:"健康与紧急",gender:"f",emoji:"🤧"},
+  {sq:"ndjej",zh:"感觉",en:"to feel",level:"A2",type:"verb",cat:"A2核心动词",emoji:"👂"},
+  {sq:"shoh",zh:"看见",en:"to see",level:"A2",type:"verb",cat:"A2核心动词",emoji:"👁️"},
+  {sq:"lexoj",zh:"阅读",en:"to read",level:"A2",type:"verb",cat:"A2核心动词",emoji:"📖"},
+  {sq:"shkruaj",zh:"寫",en:"to write",level:"A2",type:"verb",cat:"A2核心动词",emoji:"✏️"},
+  {sq:"dëgjoj",zh:"聽",en:"to listen",level:"A2",type:"verb",cat:"A2核心动词",emoji:"👂"},
+  {sq:"shikój",zh:"看",en:"to watch",level:"A2",type:"verb",cat:"A2核心动词",emoji:"👀"},
+  {sq:"eci / shëtis",zh:"走路",en:"to walk",level:"A2",type:"verb",cat:"A2核心动词",emoji:"🚶"},
+  {sq:"vrapoj",zh:"跑步",en:"to run",level:"A2",type:"verb",cat:"A2核心动词",emoji:"🏃"},
+  {sq:"notoj",zh:"游泳",en:"to swim",level:"A2",type:"verb",cat:"A2核心动词",emoji:"🏊"},
+  {sq:"udhëtoj",zh:"旅行",en:"to travel",level:"A2",type:"verb",cat:"A2核心动词",emoji:"✈️"},
+  {sq:"vizitoj",zh:"参观",en:"to visit",level:"A2",type:"verb",cat:"A2核心动词",emoji:"🗺️"},
+  {sq:"ndryshoj",zh:"改变",en:"to change",level:"A2",type:"verb",cat:"A2核心动词",emoji:"🔄"},
+  {sq:"hap",zh:"打开",en:"to open",level:"A2",type:"verb",cat:"A2核心动词",emoji:"🔓"},
+  {sq:"mbyll",zh:"关闭",en:"to close",level:"A2",type:"verb",cat:"A2核心动词",emoji:"🔒"},
+  {sq:"përgjigjem",zh:"回答",en:"to answer",level:"A2",type:"verb",cat:"A2核心动词",emoji:"↩️"},
+  {sq:"pyes",zh:"問",en:"to ask",level:"A2",type:"verb",cat:"A2核心动词",emoji:"❓"},
+  {sq:"shpjegoj",zh:"解释",en:"to explain",level:"A2",type:"verb",cat:"A2核心动词",emoji:"💡"},
+  {sq:"mbaj mend",zh:"记住",en:"to remember",level:"A2",type:"verb",cat:"A2核心动词",emoji:"🧠"},
+  {sq:"harroj",zh:"忘记",en:"to forget",level:"A2",type:"verb",cat:"A2核心动词",emoji:"😅"},
+  {sq:"zgjedh",zh:"选择",en:"to choose",level:"A2",type:"verb",cat:"A2核心动词",emoji:"🤔"},
+  {sq:"mbaroj",zh:"结束",en:"to finish",level:"A2",type:"verb",cat:"A2核心动词",emoji:"🏁"},
+  {sq:"filloj",zh:"開始",en:"to start",level:"A2",type:"verb",cat:"A2核心动词",emoji:"▶️"},
+  {sq:"kthehem",zh:"回来",en:"to return",level:"A2",type:"verb",cat:"A2核心动词",emoji:"🔄"},
+  {sq:"qëndroj",zh:"留下",en:"to stay",level:"A2",type:"verb",cat:"A2核心动词",emoji:"🏠"},
+  {sq:"takoj",zh:"遇见",en:"to meet",level:"A2",type:"verb",cat:"A2核心动词",emoji:"🤝"},
+  {sq:"dua / dashuroj",zh:"愛",en:"to love",level:"A2",type:"verb",cat:"A2核心动词",emoji:"❤️"},
+  {sq:"më pëlqen",zh:"喜歡",en:"to like",level:"A2",type:"verb",cat:"A2核心动词",emoji:"👍"},
+  {sq:"itinerar",zh:"行程",en:"itinerary",level:"B1",type:"noun",cat:"旅游进阶",gender:"m",emoji:"🗺️"},
+  {sq:"ekskursion",zh:"短途旅行",en:"excursion",level:"B1",type:"noun",cat:"旅游进阶",gender:"m",emoji:"🥾"},
+  {sq:"krocierë",zh:"邮轮",en:"cruise",level:"B1",type:"noun",cat:"旅游进阶",gender:"f",emoji:"🚢"},
+  {sq:"suvenirë",zh:"纪念品",en:"souvenir",level:"B1",type:"noun",cat:"旅游进阶",gender:"m",emoji:"🎁"},
+  {sq:"sigurim udhëtimi",zh:"旅游保险",en:"travel insurance",level:"B1",type:"noun",cat:"旅游进阶",gender:"m",emoji:"📋"},
+  {sq:"doganë",zh:"海关",en:"customs",level:"B1",type:"noun",cat:"旅游进阶",gender:"f",emoji:"🛂"},
+  {sq:"vizë",zh:"签证",en:"visa",level:"B1",type:"noun",cat:"旅游进阶",gender:"f",emoji:"📄"},
+  {sq:"lidhje / transit",zh:"转乘",en:"connection / transit",level:"B1",type:"noun",cat:"旅游进阶",gender:"f",emoji:"🔄"},
+  {sq:"zonë kohore",zh:"时区",en:"time zone",level:"B1",type:"noun",cat:"旅游进阶",gender:"f",emoji:"🕐"},
+  {sq:"vend ulëse",zh:"座位",en:"seat",level:"B1",type:"noun",cat:"旅游进阶",gender:"m",emoji:"💺"},
+  {sq:"pranim në bord",zh:"登机",en:"boarding",level:"B1",type:"noun",cat:"旅游进阶",gender:"m",emoji:"🛫"},
+  {sq:"ulje",zh:"降落",en:"landing",level:"B1",type:"noun",cat:"旅游进阶",gender:"f",emoji:"🛬"},
+  {sq:"nisje",zh:"起飞",en:"take-off",level:"B1",type:"noun",cat:"旅游进阶",gender:"f",emoji:"🛫"},
+  {sq:"rezervoj paraprakisht",zh:"提前预订",en:"to book in advance",level:"B1",type:"other",cat:"旅游进阶",emoji:"📅"},
+  {sq:"specialitet i shtëpisë",zh:"本店招牌",en:"house speciality",level:"B1",type:"noun",cat:"餐厅进阶",gender:"m",emoji:"⭐"},
+  {sq:"i bërë në shtëpi",zh:"自家制",en:"home-made",level:"B1",type:"adj",cat:"餐厅进阶",emoji:"🏠"},
+  {sq:"i pjekur në skarë",zh:"烧烤的",en:"grilled",level:"B1",type:"adj",cat:"餐厅进阶",emoji:"🔥"},
+  {sq:"i pjekur në furrë",zh:"烤箱烤的",en:"baked",level:"B1",type:"adj",cat:"餐厅进阶",emoji:"🍞"},
+  {sq:"i skuqur",zh:"油炸的",en:"fried",level:"B1",type:"adj",cat:"餐厅进阶",emoji:"🍟"},
+  {sq:"i papjekur / krud",zh:"生的",en:"raw",level:"B1",type:"adj",cat:"餐厅进阶",emoji:"🥩"},
+  {sq:"i pjekur mirë",zh:"全熟",en:"well done",level:"B1",type:"adj",cat:"餐厅进阶",emoji:"🥩"},
+  {sq:"pjesë / porcion",zh:"份量",en:"portion",level:"B1",type:"noun",cat:"餐厅进阶",gender:"f",emoji:"🍽️"},
+  {sq:"përbërës",zh:"食材",en:"ingredient",level:"B1",type:"noun",cat:"餐厅进阶",gender:"m",emoji:"🥗"},
+  {sq:"recetë gatimi",zh:"食谱",en:"recipe",level:"B1",type:"noun",cat:"餐厅进阶",gender:"f",emoji:"📋"},
+  {sq:"shije",zh:"味道",en:"taste / flavour",level:"B1",type:"noun",cat:"餐厅进阶",gender:"f",emoji:"😋"},
+  {sq:"i ëmbël",zh:"甜的",en:"sweet",level:"B1",type:"adj",cat:"餐厅进阶",emoji:"🍬"},
+  {sq:"i kripur",zh:"鹹的",en:"salty",level:"B1",type:"adj",cat:"餐厅进阶",emoji:"🧂"},
+  {sq:"pikant",zh:"辣的",en:"spicy",level:"B1",type:"adj",cat:"餐厅进阶",emoji:"🌶️"},
+  {sq:"i hidhur",zh:"苦的",en:"bitter",level:"B1",type:"adj",cat:"餐厅进阶",emoji:"😬"},
+  {sq:"i thartë",zh:"酸的",en:"sour",level:"B1",type:"adj",cat:"餐厅进阶",emoji:"🍋"},
+  {sq:"verë e shtëpisë",zh:"本店葡萄酒",en:"house wine",level:"B1",type:"noun",cat:"餐厅进阶",gender:"f",emoji:"🍷"},
+  {sq:"ujë pa gaz",zh:"无气泡水",en:"still water",level:"B1",type:"noun",cat:"餐厅进阶",gender:"m",emoji:"💧"},
+  {sq:"ujë me gaz",zh:"气泡水",en:"sparkling water",level:"B1",type:"noun",cat:"餐厅进阶",gender:"m",emoji:"💧"},
+  {sq:"bakshish",zh:"小费",en:"tip",level:"B1",type:"noun",cat:"餐厅进阶",gender:"m",emoji:"💵"},
+  {sq:"apartament",zh:"公寓",en:"apartment",level:"B1",type:"noun",cat:"日常生活",gender:"m",emoji:"🏢"},
+  {sq:"qira",zh:"房租",en:"rent",level:"B1",type:"noun",cat:"日常生活",gender:"f",emoji:"💰"},
+  {sq:"ndërtesë",zh:"大楼",en:"apartment building",level:"B1",type:"noun",cat:"日常生活",gender:"f",emoji:"🏢"},
+  {sq:"fqinj",zh:"邻居",en:"neighbour",level:"B1",type:"noun",cat:"日常生活",gender:"m",emoji:"🏘️"},
+  {sq:"faturë (uji / rryme)",zh:"账单（水電）",en:"utility bill",level:"B1",type:"noun",cat:"日常生活",gender:"f",emoji:"📄"},
+  {sq:"blerje / shpenzime",zh:"购物/开销",en:"shopping / expense",level:"B1",type:"noun",cat:"日常生活",gender:"f",emoji:"🛒"},
+  {sq:"lavanderi",zh:"洗衣店",en:"laundry",level:"B1",type:"noun",cat:"日常生活",gender:"f",emoji:"👕"},
+  {sq:"zyrë postare",zh:"邮局",en:"post office",level:"B1",type:"noun",cat:"日常生活",gender:"f",emoji:"📮"},
+  {sq:"orari i punës",zh:"营业时间",en:"opening hours",level:"B1",type:"noun",cat:"日常生活",gender:"m",emoji:"🕐"},
+  {sq:"pushime zyrtare",zh:"假日",en:"public holiday",level:"B1",type:"noun",cat:"日常生活",gender:"f",emoji:"🏖️"},
+  {sq:"takim / caktim",zh:"约会/预约",en:"appointment",level:"B1",type:"noun",cat:"日常生活",gender:"m",emoji:"📅"},
+  {sq:"shqetësohem",zh:"担心",en:"to worry",level:"B1",type:"verb",cat:"B1核心动词",emoji:"😰"},
+  {sq:"mësohem",zh:"习惯",en:"to get used to",level:"B1",type:"verb",cat:"B1核心动词",emoji:"🔄"},
+  {sq:"ankohem",zh:"抱怨",en:"to complain",level:"B1",type:"verb",cat:"B1核心动词",emoji:"😤"},
+  {sq:"rekomandoj",zh:"建议",en:"to recommend",level:"B1",type:"verb",cat:"B1核心动词",emoji:"💡"},
+  {sq:"ofroj",zh:"提供",en:"to offer",level:"B1",type:"verb",cat:"B1核心动词",emoji:"🤲"},
+  {sq:"lejoj",zh:"允许",en:"to allow",level:"B1",type:"verb",cat:"B1核心动词",emoji:"✅"},
+  {sq:"shmang",zh:"避免",en:"to avoid",level:"B1",type:"verb",cat:"B1核心动词",emoji:"🚫"},
+  {sq:"përmirësoj",zh:"改善",en:"to improve",level:"B1",type:"verb",cat:"B1核心动词",emoji:"📈"},
+  {sq:"rritem / rris",zh:"增加",en:"to increase",level:"B1",type:"verb",cat:"B1核心动词",emoji:"⬆️"},
+  {sq:"falënderoj",zh:"道谢",en:"to thank",level:"B1",type:"verb",cat:"B1核心动词",emoji:"🙏"},
+  {sq:"kërkoj ndjesë",zh:"道歉",en:"to apologise",level:"B1",type:"verb",cat:"B1核心动词",emoji:"😔"},
+  {sq:"diskutoj",zh:"讨论",en:"to discuss",level:"B1",type:"verb",cat:"B1核心动词",emoji:"💬"},
+  {sq:"organizoj",zh:"组织",en:"to organise",level:"B1",type:"verb",cat:"B1核心动词",emoji:"📋"},
+  {sq:"marr pjesë",zh:"参加",en:"to participate",level:"B1",type:"verb",cat:"B1核心动词",emoji:"🙋"},
+  {sq:"zbuloj",zh:"发现",en:"to discover",level:"B1",type:"verb",cat:"B1核心动词",emoji:"🔍"},
+  {sq:"ndaj",zh:"分享",en:"to share",level:"B1",type:"verb",cat:"B1核心动词",emoji:"🤝"},
+  {sq:"humbas",zh:"迷路/输",en:"to lose / miss",level:"B1",type:"verb",cat:"B1核心动词",emoji:"😕"},
+  {sq:"qiraxoj / marr me qira",zh:"租",en:"to rent",level:"B1",type:"verb",cat:"B1核心动词",emoji:"🏠"},
+  {sq:"drejtoj",zh:"驾驶",en:"to drive",level:"B1",type:"verb",cat:"B1核心动词",emoji:"🚗"},
+  {sq:"arrij",zh:"到达",en:"to reach",level:"B1",type:"verb",cat:"B1核心动词",emoji:"🎯"},
+  {sq:"kaloj",zh:"穿越",en:"to cross",level:"B1",type:"verb",cat:"B1核心动词",emoji:"🚶"},
+  {sq:"kthej / kthehem",zh:"转弯",en:"to turn",level:"B1",type:"verb",cat:"B1核心动词",emoji:"↩️"},
+  {sq:"i rehatshëm / e rehatshme",zh:"舒适的",en:"comfortable",level:"B1",type:"adj",cat:"B1形容词",emoji:"😌"},
+  {sq:"i mbushur / e mbushur",zh:"拥挤的",en:"crowded",level:"B1",type:"adj",cat:"B1形容词",emoji:"👥"},
+  {sq:"i qetë / e qetë",zh:"安静的",en:"quiet",level:"B1",type:"adj",cat:"B1形容词",emoji:"😌"},
+  {sq:"i zhurmshëm / e zhurmshme",zh:"吵闹的",en:"noisy",level:"B1",type:"adj",cat:"B1形容词",emoji:"📢"},
+  {sq:"me vlerë",zh:"划算的",en:"good value",level:"B1",type:"adj",cat:"B1形容词",emoji:"👍"},
+  {sq:"i disponueshëm / e disponueshme",zh:"有空的",en:"available",level:"B1",type:"adj",cat:"B1形容词",emoji:"✅"},
+  {sq:"i përfshirë / e përfshirë",zh:"包含的",en:"included",level:"B1",type:"adj",cat:"B1形容词",emoji:"✅"},
+  {sq:"i drejtpërdrejtë",zh:"直达的",en:"direct",level:"B1",type:"adj",cat:"B1形容词",emoji:"➡️"},
+  {sq:"vendor",zh:"当地的",en:"local",level:"B1",type:"adj",cat:"B1形容词",emoji:"📍"},
+  {sq:"tipik / tipike",zh:"典型的",en:"typical",level:"B1",type:"adj",cat:"B1形容词",emoji:"⭐"},
+  {sq:"autentik / autentike",zh:"正宗的",en:"authentic",level:"B1",type:"adj",cat:"B1形容词",emoji:"✨"},
+  {sq:"i freskët / e freskët",zh:"新鲜的",en:"fresh",level:"B1",type:"adj",cat:"B1形容词",emoji:"🌿"},
+  {sq:"sezonal / sezonale",zh:"当季的",en:"seasonal",level:"B1",type:"adj",cat:"B1形容词",emoji:"🍂"},
+  {sq:"mund të më ndihmoni?",zh:"你能帮我吗",en:"can you help me?",level:"B1",type:"other",cat:"实用片语",emoji:"🙋"},
+  {sq:"nuk e mbaj mend",zh:"我不记得了",en:"I don't remember",level:"B1",type:"other",cat:"实用片语",emoji:"🤔"},
+  {sq:"si shkohet te...?",zh:"怎么去",en:"how do I get to...?",level:"B1",type:"other",cat:"实用片语",emoji:"🗺️"},
+  {sq:"në ç'orë niset?",zh:"幾點出发",en:"what time does it leave?",level:"B1",type:"other",cat:"实用片语",emoji:"🕐"},
+  {sq:"ka vonesë",zh:"它误点了",en:"it's delayed",level:"B1",type:"other",cat:"实用片语",emoji:"⏰"},
+  {sq:"humba trenin",zh:"我錯過火车了",en:"I missed the train",level:"B1",type:"other",cat:"实用片语",emoji:"😱"},
+  {sq:"mund të më jepni menunë?",zh:"可以給我菜单嗎",en:"can I have the menu?",level:"B1",type:"other",cat:"实用片语",emoji:"📋"},
+  {sq:"mund të paguaj me kartë?",zh:"可以刷卡吗",en:"can I pay by card?",level:"B1",type:"other",cat:"实用片语",emoji:"💳"},
+  {sq:"dua të bëj një ankesë",zh:"我想投诉",en:"I'd like to make a complaint",level:"B1",type:"other",cat:"实用片语",emoji:"📢"},
+  {sq:"cili është kursi i këmbimit?",zh:"汇率是多少",en:"what's the exchange rate?",level:"B1",type:"other",cat:"实用片语",emoji:"💱"},
+  {sq:"kam nevojë për mjek",zh:"我需要看医生",en:"I need a doctor",level:"B1",type:"other",cat:"实用片语",emoji:"🩺"},
+  {sq:"kam lënë diçka",zh:"我落东西了",en:"I've left something behind",level:"B1",type:"other",cat:"实用片语",emoji:"😱"},
+  {sq:"a lejohet?",zh:"這裡允许嗎",en:"is it allowed?",level:"B1",type:"other",cat:"实用片语",emoji:"✅"},
+  {sq:"sa kohë duhet?",zh:"需要多长时间",en:"how long does it take?",level:"B1",type:"other",cat:"实用片语",emoji:"⏱️"}
+];
+const TYPE_LABEL = {noun:"名词",verb:"动词",adj:"形容词",other:"其他"};
+const GENDER_LABEL = {m:"阳性 (m.)",f:"阴性 (f.)",mf:"阴/阳性 (m./f.)"};
+
+let activeLevel='all', activeType='all', activeMode='flash', showStarredOnly=false;
+let starred=new Set();
+try{starred=new Set(JSON.parse(localStorage.getItem('sq_starred')||'[]'));}catch(e){}
+function saveStarred(){try{localStorage.setItem('sq_starred',JSON.stringify([...starred]));}catch(e){}}
+
+function filtered(){
+  return WORDS.filter(w=>
+    (activeLevel==='all'||w.level===activeLevel)&&
+    (activeType==='all'||w.type===activeType)&&
+    (!showStarredOnly||starred.has(w.sq))
+  );
+}
+
+function speakWord(btn){
+  const sq=btn.dataset.sq;
+  if(!sq) return;
+  function doSpeak(){
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(sq);
+    const vs=window.speechSynthesis.getVoices();
+    const v=vs.find(v=>v.lang==='sq-AL')||vs.find(v=>v.lang.startsWith('sq'));
+    if(v) u.voice=v;
+    u.lang='sq-AL'; u.rate=0.85;
+    window.speechSynthesis.speak(u);
+  }
+  const vs=window.speechSynthesis.getVoices();
+  if(vs.length>0){doSpeak();}
+  else{
+    window.speechSynthesis.onvoiceschanged=function(){
+      window.speechSynthesis.onvoiceschanged=null; doSpeak();
+    };
+    setTimeout(doSpeak,200);
+  }
+}
+
+function gBadge(w){
+  if(w.type!=='noun'||!w.gender) return '';
+  const cls=w.gender==='m'?'g-m':w.gender==='f'?'g-f':'g-mf';
+  const lbl=w.gender==='m'?'m.':w.gender==='f'?'f.':'m./f.';
+  return `<span class="gender-badge ${cls}">${lbl}</span>`;
+}
+
+function renderFlash(){
+  const words=filtered();
+  document.getElementById('stats-text').textContent=`显示 ${words.length} 个单词`;
+  const area=document.getElementById('main-area');
+  if(!words.length){area.innerHTML='<div class="grid"><div class="empty">没有符合条件的单词</div></div>';return;}
+  area.innerHTML='<div class="grid"></div>';
+  area.querySelector('.grid').innerHTML=words.map((w,i)=>{
+    const isS=starred.has(w.sq);
+    const em=w.emoji||'';
+    const gd=w.gender&&w.type==='noun'?`<div class="gender-display">${GENDER_LABEL[w.gender]}</div>`:'';
+    return `<div class="card${isS?' starred-card':''}" onclick="flipCard(this)">
+      <button class="star-btn${isS?' on':''}" onclick="event.stopPropagation();toggleStar(${i},this)">⭐</button>
+      <span class="level-badge badge-${w.level.toLowerCase()}">${w.level}</span>
+      <div class="front">
+        ${em?`<span class="card-emoji">${em}</span>`:''}
+        <div class="word-sq">${w.sq}${gBadge(w)}
+          <button class="speak-btn" onclick="event.stopPropagation();speakWord(this)" data-sq="${w.sq.replace(/"/g,'&quot;')}">🔊</button>
+        </div>
+        <div class="word-type"><span class="type-dot dot-${w.type}"></span>${TYPE_LABEL[w.type]} · ${w.cat}</div>
+        <div class="hint">点击翻转 →</div>
+      </div>
+      <div class="back">
+        ${em?`<span class="card-emoji">${em}</span>`:''}
+        <div class="word-sq-sm">${w.sq}</div>
+        ${gd}
+        <div class="word-zh">${w.zh}</div>
+        <div class="word-en">${w.en}</div>
+        <div class="cat-tag">${TYPE_LABEL[w.type]} · ${w.cat}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function flipCard(el){el.classList.toggle('flipped');}
+
+function toggleStar(idx,btn){
+  const sq=filtered()[idx].sq;
+  if(starred.has(sq)){starred.delete(sq);btn.classList.remove('on');btn.closest('.card').classList.remove('starred-card');}
+  else{starred.add(sq);btn.classList.add('on');btn.closest('.card').classList.add('starred-card');}
+  saveStarred();
+  if(showStarredOnly) render();
+}
+
+function renderList(){
+  const words=filtered();
+  document.getElementById('stats-text').textContent=`显示 ${words.length} 个单词`;
+  document.getElementById('main-area').innerHTML=`<div class="list-wrap"><table>
+    <thead><tr><th>⭐</th><th>阿尔巴尼亚文</th><th>阴阳性</th><th>简体中文</th><th>English</th><th>等级</th><th>词性</th></tr></thead>
+    <tbody>${words.map((w,i)=>{
+      const isS=starred.has(w.sq);
+      const gc=w.gender==='m'?'g-m':w.gender==='f'?'g-f':w.gender==='mf'?'g-mf':'';
+      const gl=w.gender==='m'?'m.':w.gender==='f'?'f.':w.gender==='mf'?'m./f.':'';
+      return `<tr>
+        <td><button onclick="toggleStarList(${i},this)" style="background:none;border:none;cursor:pointer;font-size:14px;opacity:${isS?1:.2}">${isS?'⭐':'☆'}</button></td>
+        <td style="font-weight:700;color:var(--red-dark)">${w.sq}
+          <button onclick="speakWord(this)" data-sq="${w.sq.replace(/"/g,'&quot;')}" style="background:none;border:none;cursor:pointer;font-size:11px;opacity:.35">🔊</button>
+        </td>
+        <td>${gl?`<span class="gender-badge ${gc}">${gl}</span>`:''}</td>
+        <td>${w.zh}</td>
+        <td style="color:#999;font-style:italic">${w.en}</td>
+        <td><span style="font-size:9px;font-weight:700;padding:2px 5px;border-radius:7px;background:${w.level==='A1'?'#EEEDFE':w.level==='A2'?'#e8f5ed':'#FAECE7'};color:${w.level==='A1'?'#3C3489':w.level==='A2'?'#0F6E56':'#993C1D'}">${w.level}</span></td>
+        <td style="color:#aaa;font-size:11px">${TYPE_LABEL[w.type]}</td>
+      </tr>`;
+    }).join('')}</tbody></table></div>`;
+}
+
+function toggleStarList(idx,btn){
+  const sq=filtered()[idx].sq;
+  if(starred.has(sq)){starred.delete(sq);btn.textContent='☆';btn.style.opacity='.2';}
+  else{starred.add(sq);btn.textContent='⭐';btn.style.opacity='1';}
+  saveStarred();
+  if(showStarredOnly) render();
+}
+
+let quizWords=[],quizIdx=0,quizScore=0,quizResults=[],quizAnswered=false,streak=0;
+
+function startQuiz(){
+  const pool=filtered();
+  if(pool.length<4){document.getElementById('main-area').innerHTML='<div style="padding:2rem;text-align:center;color:var(--muted)">请至少选择 4 个单词来开始测验</div>';return;}
+  quizWords=shuffle([...pool]).slice(0,Math.min(20,pool.length));
+  quizIdx=0;quizScore=0;quizResults=[];quizAnswered=false;streak=0;
+  renderQuiz();
+}
+
+function renderQuiz(){
+  if(quizIdx>=quizWords.length){renderQuizFinish();return;}
+  const w=quizWords[quizIdx];
+  const pool=filtered();
+  const opts=shuffle([w,...shuffle(pool.filter(x=>x.sq!==w.sq)).slice(0,3)]);
+  const gc=w.gender==='m'?'g-m':w.gender==='f'?'g-f':w.gender==='mf'?'g-mf':'';
+  const gl=w.gender==='m'?'m.':w.gender==='f'?'f.':w.gender==='mf'?'m./f.':'';
+  const dots=quizWords.map((_,i)=>`<div class="prog-dot ${i<quizIdx?(quizResults[i]?'done-ok':'done-err'):i===quizIdx?'current':''}"></div>`).join('');
+  document.getElementById('main-area').innerHTML=`<div class="quiz-wrap">
+    <div class="quiz-progress">${dots}</div>
+    <div class="quiz-score">第 ${quizIdx+1} / ${quizWords.length} 题 · 得分 ${quizScore}</div>
+    <div class="quiz-card">
+      ${w.emoji?`<div class="quiz-q-emoji">${w.emoji}</div>`:''}
+      <div class="quiz-q-sq">${w.sq}
+        ${gl?`<span class="gender-badge ${gc}">${gl}</span>`:''}
+        <button onclick="speakWord(this)" data-sq="${w.sq.replace(/"/g,'&quot;')}" style="background:none;border:none;cursor:pointer;font-size:16px;opacity:.4">🔊</button>
+      </div>
+      <div class="quiz-q-sub">${TYPE_LABEL[w.type]} · ${w.level}</div>
+      <div class="quiz-opts">
+        ${opts.map(o=>`<button class="quiz-opt" data-sq="${o.sq}" data-correct="${w.sq}" onclick="answerQuiz(this)">${o.zh}</button>`).join('')}
+      </div>
+      <button class="quiz-next" id="quiz-next" style="display:none" onclick="nextQuiz()">下一题 →</button>
+    </div>
+  </div>`;
+}
+
+function answerQuiz(btn){
+  if(quizAnswered) return;
+  quizAnswered=true;
+  const ok=btn.dataset.sq===btn.dataset.correct;
+  if(ok) quizScore++; else streak=0;
+  if(ok) streak++;
+  quizResults.push(ok);
+  document.querySelectorAll('.quiz-opt').forEach(b=>{
+    if(b.dataset.sq===b.dataset.correct) b.classList.add('correct');
+    else if(b===btn&&!ok) b.classList.add('wrong');
+    else b.classList.add('reveal');
+    b.disabled=true;
+  });
+  document.getElementById('quiz-next').style.display='block';
+}
+
+function nextQuiz(){quizIdx++;quizAnswered=false;renderQuiz();}
+
+function renderQuizFinish(){
+  const pct=Math.round(quizScore/quizWords.length*100);
+  const em=pct>=80?'🏆':pct>=60?'😊':'💪';
+  document.getElementById('main-area').innerHTML=`<div class="quiz-wrap"><div class="quiz-finish">
+    <div style="font-size:3rem;margin-bottom:.5rem">${em}</div>
+    <h2>${quizScore} / ${quizWords.length} 分</h2>
+    <p>正确率 ${pct}%<br>${pct>=80?'Shumë mirë！太棒了！':pct>=60?'Mirë！再多练习几次吧':'Mos u dorëzo！加油！'}</p>
+    <button class="quiz-restart" onclick="startQuiz()">再来一次</button>
+    <button class="quiz-restart" style="background:var(--black)" onclick="switchMode('flash')">回到单字卡</button>
+  </div></div>`;
+}
+
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+
+function switchMode(m){
+  activeMode=m;
+  document.querySelectorAll('.mode-tab').forEach(t=>t.classList.toggle('active',t.dataset.mode===m));
+  render();
+}
+
+function render(){
+  if(activeMode==='flash') renderFlash();
+  else if(activeMode==='list') renderList();
+  else startQuiz();
+}
+
+document.querySelectorAll('.btn[data-group]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const g=btn.dataset.group,v=btn.dataset.val;
+    if(g==='level') activeLevel=v; else activeType=v;
+    document.querySelectorAll(`.btn[data-group="${g}"]`).forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  });
+});
+
+document.querySelectorAll('.mode-tab').forEach(tab=>{
+  tab.addEventListener('click',()=>switchMode(tab.dataset.mode));
+});
+
+document.getElementById('starred-toggle').addEventListener('click',function(){
+  showStarredOnly=!showStarredOnly;
+  this.classList.toggle('on',showStarredOnly);
+  this.textContent=showStarredOnly?'⭐ 已标记':'⭐ 只显示已标记';
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
